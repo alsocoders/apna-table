@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import type { ApnaTableSort } from "../types"
 
@@ -46,6 +46,11 @@ export function useApnaTablePagination({
     return (page - 1) * pageSize + index + 1
   }
 
+  const stablePageSizeOptions = useMemo(
+    () => [...pageSizeOptions],
+    [pageSizeOptions]
+  )
+
   return {
     page,
     pageSize,
@@ -53,7 +58,7 @@ export function useApnaTablePagination({
     from,
     to,
     total,
-    pageSizeOptions: [...pageSizeOptions],
+    pageSizeOptions: stablePageSizeOptions,
     setPage,
     setPageSize,
     sliceItems,

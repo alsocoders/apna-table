@@ -103,6 +103,8 @@ export function useApnaTable<T>({
   const [refetchToken, setRefetchToken] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
   const skipClientProcessingRef = useRef(true)
+  const fetchDataRef = useRef(fetchData)
+  fetchDataRef.current = fetchData
 
   const rawFilterValues = useMemo(() => getFilterValues(filters), [filters])
   const debouncedFilterValues = useDebouncedValue(rawFilterValues, 250)
@@ -164,7 +166,7 @@ export function useApnaTable<T>({
   }, [debouncedFilterValues, mode, pagination.page, pagination.pageSize, sort])
 
   useEffect(() => {
-    if (mode !== "server" || !fetchData) return
+    if (mode !== "server" || !fetchDataRef.current) return
 
     abortRef.current?.abort()
     const controller = new AbortController()
@@ -173,6 +175,7 @@ export function useApnaTable<T>({
     let cancelled = false
 
     async function load() {
+      const fetchData = fetchDataRef.current
       if (!fetchData) return
 
       setInternalLoading(true)
@@ -212,10 +215,11 @@ export function useApnaTable<T>({
     }
   }, [
     debouncedFilterValues,
-    fetchData,
+    filters,
     mode,
     pagination.page,
     pagination.pageSize,
+    refetchToken,
     sort,
   ])
 

@@ -1,4 +1,5 @@
 import { ApnaSelect } from "@alsocoder/apna-select"
+import { useCallback, useMemo } from "react"
 
 import type { ApnaTableIcons } from "../types"
 import { getPageItems } from "../hooks/use-apna-table-pagination"
@@ -34,10 +35,18 @@ export function ApnaTablePagination({
   classNames,
 }: ApnaTablePaginationProps) {
   const pageItems = getPageItems(page, totalPages)
-  const sizeOptions = pageSizeOptions.map((size) => ({
-    value: String(size),
-    label: `${size} / page`,
-  }))
+  const sizeOptions = useMemo(
+    () =>
+      pageSizeOptions.map((size) => ({
+        value: String(size),
+        label: `${size} / page`,
+      })),
+    [pageSizeOptions]
+  )
+  const handlePageSizeChange = useCallback(
+    (value: string) => onPageSizeChange(Number(value)),
+    [onPageSizeChange]
+  )
 
   return (
     <div className={cn(classNames.pagination, disabled && classNames.loading)}>
@@ -46,7 +55,7 @@ export function ApnaTablePagination({
           <ApnaSelect
             options={sizeOptions}
             value={String(pageSize)}
-            onValueChange={(value) => onPageSizeChange(Number(value))}
+            onValueChange={handlePageSizeChange}
             disabled={disabled}
             className="apna-table-pagination-size-select"
           />

@@ -1,6 +1,6 @@
 {
   "name": "@alsocoder/apna-table",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A flexible React data table with client/server modes, sorting, filters, pagination, row selection, and bulk actions.",
   "license": "MIT",
   "author": "Also Coder (https://alsocoder.com)",
@@ -17,7 +17,8 @@
     "./styles.css": "./dist/styles.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "*.css"
@@ -80,7 +81,7 @@
   "dependencies": {
     "@alsocoder/apna-date-picker": "^0.1.2",
     "@alsocoder/apna-input": "^0.1.3",
-    "@alsocoder/apna-select": "^0.2.2",
+    "@alsocoder/apna-select": "file:../ApnaSelect",
     "@radix-ui/react-checkbox": "^1.3.2",
     "@radix-ui/react-dropdown-menu": "^2.1.15",
     "clsx": "^2.1.1"
