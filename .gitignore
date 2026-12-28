@@ -4,3 +4,11 @@ playground/node_modules/
 playground/dist/
 *.log
 .DS_Store
+
+# Added by local GitHub backup
+.env
+*.zip
+gdrive_token.json
+unity/
+*.glb
+*.blend

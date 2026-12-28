@@ -179,14 +179,22 @@
 }
 
 .apna-table-scroll {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .apna-table-table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.apna-table-table--fixed {
   width: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
 }
 
 .apna-table-thead {
@@ -199,10 +207,16 @@
 
 .apna-table-th,
 .apna-table-td {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--apna-table-border);
   vertical-align: middle;
   text-align: left;
+  box-sizing: border-box;
+}
+
+.apna-table-td {
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .apna-table-th {
@@ -635,4 +649,16 @@ button.apna-table-checkbox[data-state="indeterminate"] {
 
 .apna-table-bulk-select {
   min-width: 10rem;
+}
+
+
+.apna-table-head-inner,
+.apna-table-cell-inner {
+  box-sizing: border-box;
+}
+
+.apna-table-cell-inner {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — 2026-09-24
+
+### Fixed
+- Fixed duplicate data fetch on mount: added `areFilterValuesEqual` shallow comparison and `prevFilterValuesRef` in `useApnaTable` to prevent redundant fetches when filter options (e.g. role lists) load asynchronously.
+- Skipped redundant initial 250ms debounce timeout on first render in `useDebouncedValue`.
+
 ## 0.1.2 — 2026-08-09
 
 ### Changed

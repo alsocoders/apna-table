@@ -17,6 +17,19 @@ import { useApnaTableSelection } from "./use-apna-table-selection"
 import { useApnaTableSort } from "./use-apna-table-sort"
 import { useDebouncedValue } from "./use-debounced-value"
 
+function areFilterValuesEqual(
+  a: Record<string, string | undefined>,
+  b: Record<string, string | undefined>
+): boolean {
+  const aKeys = Object.keys(a)
+  const bKeys = Object.keys(b)
+  if (aKeys.length !== bKeys.length) return false
+  for (const k of aKeys) {
+    if (a[k] !== b[k]) return false
+  }
+  return true
+}
+
 function getFilterValues(filters?: ApnaTableFilter[]): Record<string, string | undefined> {
   if (!filters?.length) return {}
 
@@ -95,6 +108,7 @@ export function useApnaTable<T>({
   onSortChange,
   multiSort = false,
   loading: externalLoading,
+  refreshKey,
 }: UseApnaTableOptions<T>): UseApnaTableReturn<T> {
   const [serverRows, setServerRows] = useState<T[]>([])
   const [serverTotal, setServerTotal] = useState(0)
@@ -107,7 +121,17 @@ export function useApnaTable<T>({
   fetchDataRef.current = fetchData
 
   const rawFilterValues = useMemo(() => getFilterValues(filters), [filters])
-  const debouncedFilterValues = useDebouncedValue(rawFilterValues, 250)
+  const prevFilterValuesRef = useRef(rawFilterValues)
+
+  const stableFilterValues = useMemo(() => {
+    if (areFilterValuesEqual(prevFilterValuesRef.current, rawFilterValues)) {
+      return prevFilterValuesRef.current
+    }
+    prevFilterValuesRef.current = rawFilterValues
+    return rawFilterValues
+  }, [rawFilterValues])
+
+  const debouncedFilterValues = useDebouncedValue(stableFilterValues, 250)
 
   const { sort, setSort, toggleSortField } = useApnaTableSort(
     defaultSort,
@@ -138,8 +162,8 @@ export function useApnaTable<T>({
 
   const resetKey = useMemo(
     () =>
-      `${JSON.stringify(debouncedFilterValues)}|${sort.map((item) => `${item.field}:${item.direction}`).join(",")}|${refetchToken}`,
-    [debouncedFilterValues, refetchToken, sort]
+      `${JSON.stringify(debouncedFilterValues)}|${sort.map((item) => `${item.field}:${item.direction}`).join(",")}`,
+    [debouncedFilterValues, sort]
   )
 
   const pagination = useApnaTablePagination({
@@ -215,11 +239,11 @@ export function useApnaTable<T>({
     }
   }, [
     debouncedFilterValues,
-    filters,
-    mode,
+      mode,
     pagination.page,
     pagination.pageSize,
     refetchToken,
+    refreshKey,
     sort,
   ])
 

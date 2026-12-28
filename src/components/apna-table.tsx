@@ -37,6 +37,10 @@ export function ApnaTable<T>(props: ApnaTableProps<T>) {
     defaultSort,
     onSortChange,
     multiSort,
+    layout = "auto",
+    minWidth,
+    tableStyle,
+    refreshKey,
   } = props
 
   const mode = props.mode
@@ -57,6 +61,7 @@ export function ApnaTable<T>(props: ApnaTableProps<T>) {
     onSortChange,
     multiSort,
     loading: externalLoading,
+    refreshKey,
   })
 
   const classNames = mergeClassNames(defaultClassNames, classNamesProp, {
@@ -94,7 +99,16 @@ export function ApnaTable<T>(props: ApnaTableProps<T>) {
       />
 
       <div className={classNames.scroll}>
-        <table className={classNames.table}>
+        <table
+          className={cn(
+            classNames.table,
+            layout === "fixed" && classNames.tableFixed
+          )}
+          style={{
+            minWidth: typeof minWidth === "number" ? `${minWidth}px` : minWidth,
+            ...tableStyle,
+          }}
+        >
           <ApnaTableHead
             columns={columns}
             sort={table.sort}

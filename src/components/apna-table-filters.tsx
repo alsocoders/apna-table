@@ -24,6 +24,7 @@ function ApnaTableFilterControl({
         placeholder={filter.placeholder}
         value={filter.value}
         onValueChange={filter.onValueChange}
+        disabled={filter.disabled}
         left={filter.left}
         className={className}
       />
@@ -38,6 +39,7 @@ function ApnaTableFilterControl({
           value={filter.value}
           onValueChange={filter.onValueChange}
           placeholder={filter.placeholder}
+          disabled={filter.disabled}
           className="apna-table-filter-select"
         />
       </div>

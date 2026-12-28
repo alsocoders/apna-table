@@ -1,5 +1,6 @@
 import type { ApnaTableColumn } from "../types"
 import { cn } from "../utils/cn"
+import { buildColumnStyle } from "../utils/style"
 
 type ApnaTableSkeletonProps<T> = {
   columns: ApnaTableColumn<T>[]
@@ -32,15 +33,15 @@ export function ApnaTableSkeleton<T>({
     <>
       {Array.from({ length: rows }, (_, rowIndex) => (
         <tr key={`skeleton-${rowIndex}`} className={classNames.skeletonRow}>
-          {showSerialNumber ? (
-            <td className={cn(classNames.td, classNames.snoCell)}>
-              <div className={cn(classNames.skeletonCell, "apna-table-skeleton-cell--sno")} />
-            </td>
-          ) : null}
-
           {selectable ? (
             <td className={cn(classNames.td, classNames.checkboxCell)}>
               <div className={cn(classNames.skeletonCell, "apna-table-skeleton-cell--checkbox")} />
+            </td>
+          ) : null}
+
+          {showSerialNumber ? (
+            <td className={cn(classNames.td, classNames.snoCell)}>
+              <div className={cn(classNames.skeletonCell, "apna-table-skeleton-cell--sno")} />
             </td>
           ) : null}
 
@@ -48,11 +49,23 @@ export function ApnaTableSkeleton<T>({
             <ActionsSkeletonCell classNames={classNames} />
           ) : null}
 
-          {columns.map((column) => (
-            <td key={column.id} className={cn(classNames.td, column.className)}>
-              <div className={classNames.skeletonCell} />
-            </td>
-          ))}
+          {columns.map((column) => {
+            const colStyle = buildColumnStyle({
+              width: column.width,
+              minWidth: column.minWidth,
+              maxWidth: column.maxWidth,
+              style: column.style,
+            })
+            return (
+              <td
+                key={column.id}
+                style={colStyle}
+                className={cn(classNames.td, column.className)}
+              >
+                <div className={classNames.skeletonCell} />
+              </td>
+            )
+          })}
 
           {showActions && actionsPosition === "end" ? (
             <ActionsSkeletonCell classNames={classNames} />

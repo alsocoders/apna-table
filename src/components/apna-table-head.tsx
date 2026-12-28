@@ -12,6 +12,7 @@ import {
   getColumnHiddenClass,
 } from "../styles/default-class-names"
 import { cn } from "../utils/cn"
+import { buildColumnStyle, resolveDimension } from "../utils/style"
 import { ApnaTableActionsHead } from "./apna-table-actions"
 import { ApnaTableCheckbox } from "./apna-table-checkbox"
 
@@ -50,15 +51,31 @@ function ActionsHeaderCell<T>({
   actions?: ApnaTableActionsConfig<T>
   classNames: Record<string, string>
 }) {
+  const actionsStyle = buildColumnStyle({
+    width: actions?.width ?? 64,
+    minWidth: actions?.minWidth ?? 64,
+    
+    style: actions?.headerStyle ?? actions?.style,
+  })
+
   return (
     <th
+      style={actionsStyle}
       className={cn(
         classNames.th,
         classNames.actionsHead,
-        actions?.headerClassName
+        actions?.headerClassName,
+        actions?.className
       )}
     >
-      <ApnaTableActionsHead header={actions?.header} />
+      <div
+        className="apna-table-head-inner"
+        style={{
+          minWidth: resolveDimension(actions?.minWidth ?? actions?.width ?? 64),
+        }}
+      >
+        <ApnaTableActionsHead header={actions?.header} />
+      </div>
     </th>
   )
 }
@@ -85,17 +102,23 @@ export function ApnaTableHead<T>({
   return (
     <thead className={classNames.thead}>
       <tr className={classNames.tr}>
-        {showSerialNumber ? (
-          <th className={cn(classNames.th, classNames.snoHead)}>S.No</th>
-        ) : null}
-
         {selectable ? (
           <th className={cn(classNames.th, classNames.checkboxHead)}>
-            <ApnaTableCheckbox
-              checked={isAllSelected ? true : isSomeSelected ? "indeterminate" : false}
-              onCheckedChange={onToggleAll}
-              aria-label="Select all rows"
-            />
+            <div className="apna-table-head-inner" style={{ minWidth: "2.75rem" }}>
+              <ApnaTableCheckbox
+                checked={isAllSelected ? true : isSomeSelected ? "indeterminate" : false}
+                onCheckedChange={onToggleAll}
+                aria-label="Select all rows"
+              />
+            </div>
+          </th>
+        ) : null}
+
+        {showSerialNumber ? (
+          <th className={cn(classNames.th, classNames.snoHead)}>
+            <div className="apna-table-head-inner" style={{ minWidth: "3.5rem" }}>
+              S.No
+            </div>
           </th>
         ) : null}
 
@@ -105,33 +128,48 @@ export function ApnaTableHead<T>({
           const sortField = getColumnSortField(column)
           const sortState = getSortState(sort, sortField)
           const isSortable = Boolean(column.sortable)
+          const colStyle = buildColumnStyle({
+            width: column.width,
+            minWidth: column.minWidth,
+            
+            style: column.headerStyle ?? column.style,
+          })
+
+          const innerStyle: React.CSSProperties = {
+            minWidth: column.minWidth ? resolveDimension(column.minWidth) : undefined,
+            
+          }
 
           return (
             <th
               key={column.id}
+              style={colStyle}
               className={cn(
                 classNames.th,
                 getAlignClass(column.align, classNames),
                 getColumnHiddenClass(column.hidden, classNames),
+                column.className,
                 column.headerClassName,
                 isSortable && classNames.thSortable,
                 sortState && classNames.thSorted
               )}
             >
-              {isSortable ? (
-                <button
-                  type="button"
-                  className="apna-table-sort-button"
-                  onClick={() => onSort(sortField)}
-                >
-                  <span>{column.header}</span>
-                  <span className={classNames.sortIcon}>
-                    {renderSortIcon(sortState, icons)}
-                  </span>
-                </button>
-              ) : (
-                column.header
-              )}
+              <div className="apna-table-head-inner" style={innerStyle}>
+                {isSortable ? (
+                  <button
+                    type="button"
+                    className="apna-table-sort-button"
+                    onClick={() => onSort(sortField)}
+                  >
+                    <span>{column.header}</span>
+                    <span className={classNames.sortIcon}>
+                      {renderSortIcon(sortState, icons)}
+                    </span>
+                  </button>
+                ) : (
+                  column.header
+                )}
+              </div>
             </th>
           )
         })}

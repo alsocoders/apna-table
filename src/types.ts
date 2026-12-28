@@ -20,6 +20,11 @@ export type ApnaTableColumn<T> = {
   className?: string
   headerClassName?: string
   align?: "left" | "center" | "right"
+  width?: string | number
+  minWidth?: string | number
+  maxWidth?: string | number
+  style?: React.CSSProperties
+  headerStyle?: React.CSSProperties
 }
 
 export type ApnaTableFilterInput = {
@@ -29,6 +34,7 @@ export type ApnaTableFilterInput = {
   left?: ReactNode
   value: string
   onValueChange: (value: string) => void
+  disabled?: boolean
   debounceMs?: number
   className?: string
 }
@@ -40,6 +46,7 @@ export type ApnaTableFilterSelect = {
   options: { value: string; label: string }[]
   value: string
   onValueChange: (value: string) => void
+  disabled?: boolean
   className?: string
 }
 
@@ -86,6 +93,11 @@ export type ApnaTableActionsConfig<T> = {
   items: ApnaTableRowAction<T>[] | ((row: T) => ApnaTableRowAction<T>[])
   className?: string
   headerClassName?: string
+  width?: string | number
+  minWidth?: string | number
+  maxWidth?: string | number
+  style?: React.CSSProperties
+  headerStyle?: React.CSSProperties
 }
 
 export type ApnaTableBulkAction<T> = {
@@ -149,6 +161,10 @@ type ApnaTableBaseProps<T> = {
   icons?: ApnaTableIcons
   tableClassName?: string
   headerClassName?: string
+  layout?: "auto" | "fixed"
+  minWidth?: string | number
+  tableStyle?: React.CSSProperties
+  refreshKey?: string | number
 }
 
 export type ApnaTableClientProps<T> = ApnaTableBaseProps<T> & {
@@ -179,6 +195,7 @@ export type UseApnaTableOptions<T> = {
   onSortChange?: (sort: ApnaTableSort[]) => void
   multiSort?: boolean
   loading?: boolean
+  refreshKey?: string | number
 }
 
 export type UseApnaTableReturn<T> = {

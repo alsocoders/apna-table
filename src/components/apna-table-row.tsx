@@ -10,6 +10,7 @@ import {
   getColumnHiddenClass,
 } from "../styles/default-class-names"
 import { cn } from "../utils/cn"
+import { buildColumnStyle, resolveDimension } from "../utils/style"
 import { ApnaTableActionsCell } from "./apna-table-actions"
 import { ApnaTableCheckbox } from "./apna-table-checkbox"
 
@@ -54,14 +55,31 @@ function ActionsCell<T>({
   icons: Required<ApnaTableIcons>
   classNames: Record<string, string>
 }) {
+  const actionsStyle = buildColumnStyle({
+    width: actions.width ?? 64,
+    minWidth: actions.minWidth ?? 64,
+    
+    style: actions.style,
+  })
+
   return (
-    <td className={cn(classNames.td, classNames.actionsCell, actions.className)}>
-      <ApnaTableActionsCell
-        row={row}
-        actions={actions}
-        icons={icons}
-        classNames={classNames}
-      />
+    <td
+      style={actionsStyle}
+      className={cn(classNames.td, classNames.actionsCell, actions.className)}
+    >
+      <div
+        className="apna-table-cell-inner"
+        style={{
+          minWidth: resolveDimension(actions.minWidth ?? actions.width ?? 64),
+        }}
+      >
+        <ApnaTableActionsCell
+          row={row}
+          actions={actions}
+          icons={icons}
+          classNames={classNames}
+        />
+      </div>
     </td>
   )
 }
@@ -94,37 +112,60 @@ export function ApnaTableRow<T>({
 
   return (
     <tr className={classNames.tr} data-row-key={rowKey}>
-      {showSerialNumber ? (
-        <td className={cn(classNames.td, classNames.snoCell)}>{serial}</td>
-      ) : null}
-
       {selectable ? (
         <td className={cn(classNames.td, classNames.checkboxCell)}>
-          <ApnaTableCheckbox
-            checked={selected}
-            onCheckedChange={onToggleSelect}
-            aria-label={`Select row ${serial}`}
-          />
+          <div className="apna-table-cell-inner" style={{ minWidth: "2.75rem" }}>
+            <ApnaTableCheckbox
+              checked={selected}
+              onCheckedChange={onToggleSelect}
+              aria-label={`Select row ${serial}`}
+            />
+          </div>
+        </td>
+      ) : null}
+
+      {showSerialNumber ? (
+        <td className={cn(classNames.td, classNames.snoCell)}>
+          <div className="apna-table-cell-inner" style={{ minWidth: "3.5rem" }}>
+            {serial}
+          </div>
         </td>
       ) : null}
 
       {actionsPosition === "start" ? actionsCell : null}
 
-      {columns.map((column) => (
-        <td
-          key={column.id}
-          className={cn(
-            classNames.td,
-            getAlignClass(column.align, classNames),
-            getColumnHiddenClass(column.hidden, classNames),
-            column.className
-          )}
-        >
-          {column.cell
-            ? column.cell({ row, index, serial })
-            : getCellValue(row, column)}
-        </td>
-      ))}
+      {columns.map((column) => {
+        const colStyle = buildColumnStyle({
+          width: column.width,
+          minWidth: column.minWidth,
+          
+          style: column.style,
+        })
+
+        const innerStyle: React.CSSProperties = {
+          minWidth: column.minWidth ? resolveDimension(column.minWidth) : undefined,
+          
+        }
+
+        return (
+          <td
+            key={column.id}
+            style={colStyle}
+            className={cn(
+              classNames.td,
+              getAlignClass(column.align, classNames),
+              getColumnHiddenClass(column.hidden, classNames),
+              column.className
+            )}
+          >
+            <div className="apna-table-cell-inner" style={innerStyle}>
+              {column.cell
+                ? column.cell({ row, index, serial })
+                : getCellValue(row, column)}
+            </div>
+          </td>
+        )
+      })}
 
       {actionsPosition === "end" ? actionsCell : null}
     </tr>

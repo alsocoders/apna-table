@@ -12,6 +12,7 @@ export const defaultClassNames = {
   filterItem: "apna-table-filter-item",
   scroll: "apna-table-scroll",
   table: "apna-table-table",
+  tableFixed: "apna-table-table--fixed",
   thead: "apna-table-thead",
   tbody: "apna-table-tbody",
   tr: "apna-table-tr",
