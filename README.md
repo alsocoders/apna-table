@@ -289,8 +289,3 @@ npm run dev
 ## License
 
 MIT
-
-## Backup metadata
-
-- Local source path: `D:\Packages\ApnaTable`
-- GitHub repository: `alsocoders/apna-table`
